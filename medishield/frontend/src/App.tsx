@@ -145,8 +145,16 @@ export default function App() {
     refreshMetrics();
   }, []);
 
+  useEffect(() => {
+    setScanEntities([]);
+    setAnonResult(null);
+  }, [inputText, policyMode, ageBand]);
+
   const handleScan = async () => {
+    if (scannerBusy || !inputText.trim()) return;
     setScannerBusy(true);
+    setScanEntities([]);
+    setAnonResult(null);
     setError(null);
     try {
       const res = await api.scan(inputText);
@@ -161,7 +169,10 @@ export default function App() {
   };
 
   const handleAnonymize = async () => {
+    if (scannerBusy || !inputText.trim()) return;
     setScannerBusy(true);
+    setScanEntities([]);
+    setAnonResult(null);
     setError(null);
     try {
       const res = await api.anonymize(inputText, policyMode, ageBand);
@@ -463,6 +474,7 @@ export default function App() {
                   {Object.entries(SAMPLE_RECORDS).map(([label, text]) => (
                     <button
                       key={label}
+                      disabled={scannerBusy}
                       onClick={() => setInputText(text)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:border-teal-400 text-slate-700 shadow-xs"
                     >
@@ -505,6 +517,8 @@ export default function App() {
                   <textarea
                     rows={5}
                     value={inputText}
+                    disabled={scannerBusy}
+                    aria-label="Clinical record input"
                     onChange={(e) => setInputText(e.target.value)}
                     className="w-full rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm font-mono text-slate-800 focus:outline-none focus:border-teal-500"
                   />
@@ -542,7 +556,7 @@ export default function App() {
                     </div>
                   </div>
                   <div className="min-h-[160px] rounded-lg bg-emerald-50/50 border border-emerald-200 p-3 text-sm font-mono text-emerald-900 whitespace-pre-wrap">
-                    {anonResult ? anonResult.sanitized_text : "Click 'Anonymize' to generate privacy-safe output."}
+                    {anonResult ? anonResult.sanitized_text : "Click 'Anonymize' to generate a transformed record for privacy review. Residual identifiers may remain."}
                   </div>
 
                   {anonResult && (
@@ -1143,6 +1157,7 @@ export default function App() {
                 <label className="text-slate-600 block font-medium">Default Transformation Mode</label>
                 <select
                   value={policyMode}
+                  disabled={scannerBusy}
                   onChange={(e) => setPolicyMode(e.target.value)}
                   className="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-slate-800"
                 >
@@ -1160,6 +1175,7 @@ export default function App() {
                   min={2}
                   max={10}
                   value={ageBand}
+                  disabled={scannerBusy}
                   onChange={(e) => setAgeBand(parseInt(e.target.value, 10))}
                 />
               </div>
